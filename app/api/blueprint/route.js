@@ -55,7 +55,7 @@ export async function POST(req) {
         send({ key: 'analyst', label: 'Analyst', status: 'working' });
         const analysis = await callLLM(
           'You analyze websites. Reply ONLY with JSON: {"siteType": string, "audience": string, "goals": string[], "keyElements": string[]}. Be concrete and brief. Do not invent facts that the signals do not support.',
-          signals, usage, { max: 800 }
+          signals, usage, { max: 800, json: true }
         );
         send({ key: 'analyst', label: 'Analyst', status: 'done', output: 'Identified site type, audience and goals.' });
 
@@ -68,7 +68,7 @@ export async function POST(req) {
           '"buildOrder": [{"task": string, "why": string}], "risks": string[]}. ' +
           `Prefer these component names when they fit: ${Object.keys(LIBRARY).join(', ')}. ` +
           'This is a plan for the user\'s OWN original site inspired by the structure, not a copy of anyone\'s design or text. Keep it practical: max 6 pages, 8 build steps, include accessibility and performance risks.',
-          `Analysis: ${analysis}\n\nSignals:\n${signals}`, usage, { max: 3500 }
+          `Analysis: ${analysis}\n\nSignals:\n${signals}`, usage, { max: 3500, json: true }
         );
         const blueprint = normalize(parseJson(raw));
         send({ key: 'architect', label: 'UX Architect', status: 'done', output: 'Blueprint ready.' });
